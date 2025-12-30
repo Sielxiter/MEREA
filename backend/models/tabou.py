@@ -2,10 +2,9 @@
 import random
 import copy
 
-# Support both package imports (FastAPI) and legacy sys.path hacks (Tkinter)
 try:
     from ..classes.solution_vrp import SolutionVRP
-except Exception:  # pragma: no cover
+except Exception:  
     from solution_vrp import SolutionVRP
 
 
@@ -40,20 +39,7 @@ class AlgorithmeTabou:
         self.iterations_sans_amelioration = 0
     
     def resoudre(self):
-        """
-        Exécute l'algorithme de recherche tabou
         
-        Processus:
-        1. Génère une solution initiale
-        2. Pour chaque itération:
-           - Génère des voisins (mouvements)
-           - Sélectionne le meilleur voisin acceptable
-           - Met à jour la liste tabou
-           - Met à jour la meilleure solution trouvée
-        
-        Returns:
-            SolutionVRP: Meilleure solution trouvée
-        """
         # Générer une solution initiale
         solution_actuelle = self._generer_solution_initiale()
         solution_actuelle.evaluer_cout(
@@ -90,10 +76,10 @@ class AlgorithmeTabou:
                 voisin.evaluer_cout(
                     self.instance.matrice_distances,
                     self.instance.vehicules,
-                    self.instance.demandes  # Pass demandes for penalty calculation
+                    self.instance.demandes  
                 )
                 
-                # Critère d'acceptation: non-tabou OU aspiration
+                # Critère d'acceptation: non-tabou 
                 est_tabu = self._est_tabu(mouvement)
                 satisfait_aspiration = voisin.cout < self.meilleur_cout
                 
@@ -111,7 +97,7 @@ class AlgorithmeTabou:
                 meilleur_voisin.evaluer_cout(
                     self.instance.matrice_distances,
                     self.instance.vehicules,
-                    self.instance.demandes  # Pass demandes for penalty calculation
+                    self.instance.demandes  
                 )
                 meilleur_cout_voisin = meilleur_voisin.cout
             
@@ -150,17 +136,7 @@ class AlgorithmeTabou:
         return self.meilleure_solution
     
     def _generer_solution_initiale(self):
-        """
-        Génère une solution initiale garantissant que TOUTES les demandes
-        sont livrables (origine avant destination dans la route).
         
-        Stratégie:
-        - Pour chaque demande, ajouter origine puis destination dans cet ordre
-        - Distribuer les demandes entre véhicules de manière round-robin
-        
-        Returns:
-            SolutionVRP: Solution initiale avec toutes demandes satisfaites
-        """
         routes = {v_id: [v.depot_base] for v_id, v in self.instance.vehicules.items()}
         vehicule_ids = list(self.instance.vehicules.keys())
         
@@ -203,21 +179,7 @@ class AlgorithmeTabou:
         return SolutionVRP(routes=routes)
     
     def _generer_voisins(self, solution, nb_voisins):
-        """
-        Génère des solutions voisines par mouvements locaux
         
-        Mouvements appliqués:
-        - 2-opt: Inverse une portion de route
-        - Relocation: Déplace un dépôt d'une route à une autre
-        - Échange: Échange deux dépôts entre routes
-        
-        Args:
-            solution: Solution courante
-            nb_voisins (int): Nombre de voisins à générer
-        
-        Returns:
-            list: [(solution_voisin, mouvement), ...]
-        """
         voisins = []
         
         for _ in range(nb_voisins):
@@ -229,12 +191,7 @@ class AlgorithmeTabou:
         return voisins
     
     def _appliquer_mouvement_aleatoire(self, solution):
-        """
-        Applique un mouvement aléatoire à la solution
-        
-        Returns:
-            str: Description du mouvement appliqué
-        """
+       
         type_mouvement = random.choice(['2-opt', 'relocation', 'echange'])
         
         if type_mouvement == '2-opt':
@@ -245,13 +202,7 @@ class AlgorithmeTabou:
             return self._mouvement_echange(solution)
     
     def _mouvement_2opt(self, solution):
-        """
-        Mouvement 2-opt: Inverse une portion de route
-        Aide à éliminer les croisements entre routes
         
-        Returns:
-            str: Description du mouvement
-        """
         vehicule_ids = list(solution.routes.keys())
         vehicule_id = random.choice(vehicule_ids)
         route = solution.routes[vehicule_id]
@@ -268,13 +219,7 @@ class AlgorithmeTabou:
         return f"2-opt: Véhicule {vehicule_id}, positions {i}-{j}"
     
     def _mouvement_relocation(self, solution):
-        """
-        Mouvement de relocation: Déplace un dépôt d'une route à une autre
-        Permet de redistribuer les dépôts entre véhicules
         
-        Returns:
-            str: Description du mouvement
-        """
         vehicule_ids = list(solution.routes.keys())
         
         # Choisir un véhicule source avec au moins 3 nœuds
@@ -312,13 +257,7 @@ class AlgorithmeTabou:
         return f"Relocation: Dépôt {depot_a_deplacer}, {v_source}→{v_dest}"
     
     def _mouvement_echange(self, solution):
-        """
-        Mouvement d'échange: Échange deux dépôts de routes différentes
-        Réorganise rapidement la structure des routes
         
-        Returns:
-            str: Description du mouvement
-        """
         vehicule_ids = list(solution.routes.keys())
         
         # Choisir deux véhicules différents
@@ -343,13 +282,7 @@ class AlgorithmeTabou:
         return f"Échange: Dépôt {route1[idx1]} ↔ {route2[idx2]}"
     
     def _ajouter_tabu(self, mouvement):
-        """
-        Ajoute un mouvement à la liste tabou
-        Maintient une taille maximale de liste
         
-        Args:
-            mouvement (str): Description du mouvement à ajouter
-        """
         self.liste_tabu.append(mouvement)
         
         # Limiter la taille de la liste tabou
@@ -357,15 +290,7 @@ class AlgorithmeTabou:
             self.liste_tabu.pop(0)
     
     def _est_tabu(self, mouvement):
-        """
-        Vérifie si un mouvement est dans la liste tabou
         
-        Args:
-            mouvement (str): Description du mouvement
-        
-        Returns:
-            bool: True si le mouvement est tabou
-        """
         return mouvement in self.liste_tabu
     
     def afficher_historique(self):

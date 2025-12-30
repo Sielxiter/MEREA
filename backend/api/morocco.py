@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Dict, List, Tuple
 
 
-# Matches the Tkinter UI list in backend/main_app.py
 MOROCCO_CITIES: List[Dict] = [
     {"id": 0, "name": "Casablanca", "lat": 33.5731, "lng": -7.5898},
     {"id": 1, "name": "Rabat", "lat": 34.0209, "lng": -6.8416},

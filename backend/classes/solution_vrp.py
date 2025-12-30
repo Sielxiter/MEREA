@@ -10,45 +10,13 @@ RÔLE: Une solution contient:
 
 class SolutionVRP:
     def __init__(self, routes=None, cout=0):
-        """
-        Crée une solution VRP
-        
-        Args:
-            routes (dict): {vehicule_id: [liste des dépôts visités]}
-                          Exemple: {1: [0, 2, 3, 0], 2: [0, 1, 0]}
-            cout (float): Coût total (€) - sera calculé automatiquement
-        
-        Exemple:
-            solution = SolutionVRP(routes={
-                1: [0, 1, 2, 0],  # Véhicule 1: depot0 → depot1 → depot2 → depot0
-                2: [0]             # Véhicule 2: non utilisé
-            })
-        """
+
         self.routes = routes or {}
         self.cout = cout
         self.distance_totale = 0
     
     def evaluer_cout(self, matrice_distances, vehicules, demandes=None):
-        """
-        Calcule le coût total de la solution
-        
-        Pour chaque véhicule:
-            - Parcourt sa route dépôt par dépôt
-            - Calcule: distance × coût_par_km
-            - Additionne tout
-        
-        Si demandes est fourni, ajoute une pénalité pour chaque demande
-        non satisfaite (origine pas avant destination).
-        
-        Args:
-            matrice_distances: Tableau 2D des distances entre dépôts
-                              matrice_distances[i][j] = distance de i vers j
-            vehicules (dict): {vehicule_id: objet Vehicule}
-            demandes (list, optional): Liste des demandes pour vérifier satisfaction
-        
-        Returns:
-            float: Coût total en euros (incluant pénalités)
-        """
+    
         cout_total = 0
         distance_totale = 0
         

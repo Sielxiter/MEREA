@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useAppState } from "../state/AppStateProvider";
 import type { Algorithm, SolveResponse, SolutionOut } from "../state/types";
@@ -21,6 +21,11 @@ function remapSolutionCityIds(sol: SolutionOut, newToOld: number[]): SolutionOut
 
 export default function SettingsPage() {
   const { state, actions } = useAppState();
+
+  // If a previous session stored "exact" in localStorage, fall back to GA.
+  useEffect(() => {
+    if (state.algorithm === "exact") actions.setAlgorithm("ga");
+  }, [actions, state.algorithm]);
 
   const hasResult = Boolean(state.results.lastAlgorithm && state.results[state.results.lastAlgorithm]);
 
@@ -103,7 +108,7 @@ export default function SettingsPage() {
         })),
       };
 
-      const algo: Algorithm = state.algorithm;
+      const algo: Algorithm = state.algorithm === "tabu" ? "tabu" : "ga";
 
       let url = "";
       let body: Record<string, unknown> = { instance };
@@ -114,9 +119,6 @@ export default function SettingsPage() {
       } else if (algo === "tabu") {
         url = `${state.apiBase}/solve/tabu`;
         body = { instance, algorithm: "tabu", nb_iterations: tabuIterations };
-      } else {
-        url = `${state.apiBase}/solve/exact`;
-        body = { instance, algorithm: "exact" };
       }
 
       const r = await fetch(url, {
@@ -163,7 +165,7 @@ export default function SettingsPage() {
           <div className="rounded-lg border border-black/10 p-4 dark:border-white/15">
             <div className="text-sm font-medium">Algorithm</div>
             <div className="mt-3 flex flex-wrap gap-2">
-              {(["ga", "tabu", "exact"] as Algorithm[]).map((a) => (
+              {(["ga", "tabu"] as Algorithm[]).map((a) => (
                 <button
                   key={a}
                   type="button"
@@ -223,11 +225,6 @@ export default function SettingsPage() {
               </div>
             ) : null}
 
-            {state.algorithm === "exact" ? (
-              <div className="mt-4 text-xs text-zinc-500">
-                Exact is for small toy instances only.
-              </div>
-            ) : null}
           </div>
 
           <div className="rounded-lg border border-black/10 p-4 dark:border-white/15">

@@ -1,16 +1,3 @@
-"""
-Algorithme Génétique pour VRP Multi-Dépôts avec Transbordement
-
-STRUCTURE:
-- Individu = Une solution complète (ensemble de routes pour tous les véhicules)
-- Population = Ensemble d'individus
-- Fitness = Coût total de la solution (à minimiser)
-
-OPÉRATEURS:
-- Sélection par tournoi
-- Croisement PMX (Partially Mapped Crossover)
-- Mutation : swap, insertion, inversion
-"""
 
 import random
 import copy
@@ -236,13 +223,7 @@ class AlgorithmeGenetiqueVRP:
         return individu
     
     def initialiser_population(self, verbose: bool = True):
-        """
-        Crée la population initiale
-        
-        Stratégie:
-        - 20% solutions gloutonnes
-        - 80% solutions aléatoires
-        """
+       
         if verbose:
             print(f"🧬 Génération de {self.config['taille_population']} individus...")
         
@@ -361,23 +342,12 @@ class AlgorithmeGenetiqueVRP:
         return poids_total, volume_total
     
     def selection_tournoi(self, taille_tournoi: int) -> IndividuVRP:
-        """
-        Sélection par tournoi
         
-        1. Choisir k individus aléatoirement
-        2. Retourner le meilleur
-        """
         participants = random.sample(self.population, taille_tournoi)
         return min(participants, key=lambda x: x.fitness)
     
     def croisement_pmx(self, parent1: IndividuVRP, parent2: IndividuVRP) -> IndividuVRP:
-        """
-        Croisement PMX (Partially Mapped Crossover) adapté au VRP
         
-        Stratégie:
-        - Prendre une route aléatoire de parent1
-        - Compléter avec des routes de parent2
-        """
         enfant = IndividuVRP()
         
         # Choisir aléatoirement des routes de chaque parent
