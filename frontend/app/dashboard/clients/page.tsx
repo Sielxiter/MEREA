@@ -1,22 +1,52 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Users, Package, User } from "lucide-react";
+import { User, Plus, Trash2, X } from "lucide-react";
 import { useAuth } from "../../state/AuthProvider";
-import { USERS } from "../../state/auth";
+import { getUsers, addUser, deleteUser, type User as UserType } from "../../state/auth";
 import { getAllPackages, type ClientPackage } from "../../state/packages-db";
 
 export default function AdminClientsPage() {
   const { user } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [packages, setPackages] = useState<ClientPackage[]>([]);
+  const [clients, setClients] = useState<UserType[]>([]);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newClient, setNewClient] = useState({ name: "", username: "", password: "" });
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setMounted(true);
     setPackages(getAllPackages());
+    setClients(getUsers().filter((u) => u.role === "client"));
   }, []);
 
-  const clients = USERS.filter((u) => u.role === "client");
+  const handleAddClient = () => {
+    setError("");
+    if (!newClient.name || !newClient.username || !newClient.password) {
+      setError("All fields are required");
+      return;
+    }
+    const allUsers = getUsers();
+    if (allUsers.some((u) => u.username === newClient.username)) {
+      setError("Username already exists");
+      return;
+    }
+    const created = addUser({
+      name: newClient.name,
+      username: newClient.username,
+      password: newClient.password,
+      role: "client",
+    });
+    setClients([...clients, created]);
+    setNewClient({ name: "", username: "", password: "" });
+    setShowAddForm(false);
+  };
+
+  const handleDeleteClient = (clientId: string) => {
+    deleteUser(clientId);
+    setClients(clients.filter((c) => c.id !== clientId));
+  };
 
   if (mounted && user?.role !== "admin") {
     return (
@@ -31,10 +61,82 @@ export default function AdminClientsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Clients</h1>
-        <p className="mt-1 text-sm text-zinc-500">Overview of all registered clients</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Clients</h1>
+          <p className="mt-1 text-sm text-zinc-500">Overview of all registered clients</p>
+        </div>
+        <button
+          onClick={() => setShowAddForm(true)}
+          className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-blue-500/30 transition-all hover:from-blue-600 hover:to-indigo-700"
+        >
+          <Plus className="h-4 w-4" />
+          Add Client
+        </button>
       </div>
+
+      {/* Add Client Modal */}
+      {showAddForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Add New Client</h2>
+              <button onClick={() => setShowAddForm(false)} className="text-zinc-400 hover:text-zinc-600">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Full Name</label>
+                <input
+                  type="text"
+                  value={newClient.name}
+                  onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                  placeholder="e.g., John Doe"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Username</label>
+                <input
+                  type="text"
+                  value={newClient.username}
+                  onChange={(e) => setNewClient({ ...newClient, username: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                  placeholder="e.g., johndoe"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Password</label>
+                <input
+                  type="text"
+                  value={newClient.password}
+                  onChange={(e) => setNewClient({ ...newClient, password: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                  placeholder="e.g., password123"
+                />
+              </div>
+              {error && (
+                <p className="text-sm text-red-500">{error}</p>
+              )}
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={handleAddClient}
+                  className="flex-1 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600"
+                >
+                  Add Client
+                </button>
+                <button
+                  onClick={() => setShowAddForm(false)}
+                  className="flex-1 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Summary */}
       <div className="grid gap-4 md:grid-cols-3">
@@ -129,10 +231,11 @@ export default function AdminClientsPage() {
                 <th className="px-4 py-2 text-left text-xs font-semibold uppercase text-zinc-500">Username</th>
                 <th className="px-4 py-2 text-left text-xs font-semibold uppercase text-zinc-500">Password</th>
                 <th className="px-4 py-2 text-left text-xs font-semibold uppercase text-zinc-500">Role</th>
+                <th className="px-4 py-2 text-right text-xs font-semibold uppercase text-zinc-500">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {USERS.map((u) => (
+              {getUsers().map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3 font-medium text-zinc-900 dark:text-white">{u.name}</td>
                   <td className="px-4 py-3">
@@ -149,6 +252,16 @@ export default function AdminClientsPage() {
                     }`}>
                       {u.role}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {u.role === "client" && (
+                      <button
+                        onClick={() => handleDeleteClient(u.id)}
+                        className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -112,29 +112,7 @@ export default function LoginPage() {
               Sign In
             </button>
           </form>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/50">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Demo Credentials</p>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between rounded-md bg-white p-2 dark:bg-zinc-800">
-                <span className="text-zinc-600 dark:text-zinc-300">Admin</span>
-                <code className="text-xs text-blue-600 dark:text-blue-400">admin / admin123</code>
-              </div>
-              <div className="flex items-center justify-between rounded-md bg-white p-2 dark:bg-zinc-800">
-                <span className="text-zinc-600 dark:text-zinc-300">Client 1</span>
-                <code className="text-xs text-blue-600 dark:text-blue-400">client1 / client123</code>
-              </div>
-              <div className="flex items-center justify-between rounded-md bg-white p-2 dark:bg-zinc-800">
-                <span className="text-zinc-600 dark:text-zinc-300">Client 2</span>
-                <code className="text-xs text-blue-600 dark:text-blue-400">client2 / client123</code>
-              </div>
-              <div className="flex items-center justify-between rounded-md bg-white p-2 dark:bg-zinc-800">
-                <span className="text-zinc-600 dark:text-zinc-300">Client 3</span>
-                <code className="text-xs text-blue-600 dark:text-blue-400">client3 / client123</code>
-              </div>
-            </div>
-          </div>
+          
         </div>
       </div>
     </div>
